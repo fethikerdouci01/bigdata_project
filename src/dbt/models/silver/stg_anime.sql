@@ -11,7 +11,7 @@ typed as (
         cast(anime_id as integer) as anime_id,
         -- A2 : entités HTML dans le nom (« Gintama&#039; » devient « Gintama' »)
         {{ decode_html_entities('trim(name)') }} as name,
-        -- A3 : genre manquant laissé à NULL ; liste « Action, Comedy, ... » éclatée au commit suivant
+        -- A3 : genre manquant laissé à NULL ; liste « Action, Comedy, ... » éclatée dans stg_anime_genres
         nullif(trim(genre), '') as genre,
         -- A4 : type manquant laissé à NULL (TV, Movie, OVA, Special, ONA, Music)
         nullif(trim(type), '') as type,

@@ -6,18 +6,55 @@ models:
     columns:
       - name: anime_id
         description: Identifiant MyAnimeList de l'animé.
+        data_tests:
+          - unique
+          - not_null
       - name: name
         description: Titre, entités HTML décodées.
+        data_tests:
+          - not_null
       - name: genre
-        description: Liste des genres séparés par « , » (NULL si inconnu).
+        description: Liste des genres séparés par « , » (NULL si inconnu), éclatée dans stg_anime_genres.
       - name: type
         description: Format de diffusion (TV, Movie, OVA, Special, ONA, Music), NULL si inconnu.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["TV", "Movie", "OVA", "Special", "ONA", "Music"]
       - name: episodes
         description: Nombre d'épisodes, NULL si inconnu (série en cours).
       - name: avg_rating
         description: Note moyenne MyAnimeList sur 10, NULL si absente.
       - name: members
         description: Nombre de membres MyAnimeList ayant l'animé dans leur liste.
+        data_tests:
+          - not_null
+
+  - name: stg_anime_genres
+    description: >
+      Table de liaison animé ↔ genre, écrite dans silver/anime_genres.parquet.
+      Une ligne par couple (anime_id, genre).
+    columns:
+      - name: anime_id
+        description: Identifiant de l'animé (clé vers stg_anime).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_anime')
+                field: anime_id
+      - name: genre
+        description: Un genre MyAnimeList parmi les 43 de la source.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Action", "Adventure", "Cars", "Comedy", "Dementia", "Demons", "Drama", "Ecchi",
+                         "Fantasy", "Game", "Harem", "Hentai", "Historical", "Horror", "Josei", "Kids",
+                         "Magic", "Martial Arts", "Mecha", "Military", "Music", "Mystery", "Parody",
+                         "Police", "Psychological", "Romance", "Samurai", "School", "Sci-Fi", "Seinen",
+                         "Shoujo", "Shoujo Ai", "Shounen", "Shounen Ai", "Slice of Life", "Space",
+                         "Sports", "Super Power", "Supernatural", "Thriller", "Vampire", "Yaoi", "Yuri"]
 
   - name: stg_ratings
     description: >
@@ -26,9 +63,24 @@ models:
     columns:
       - name: user_id
         description: Identifiant de l'utilisateur.
+        data_tests:
+          - not_null
       - name: anime_id
         description: Identifiant de l'animé noté (clé vers stg_anime).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_anime')
+                field: anime_id
       - name: rating
         description: Note de 1 à 10, NULL si l'utilisateur a vu l'animé sans le noter (-1 dans la source).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+                quote: false
       - name: is_rated
         description: Vrai si l'utilisateur a donné une note.
+        data_tests:
+          - not_null
