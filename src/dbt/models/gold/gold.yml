@@ -1,0 +1,32 @@
+models:
+  - name: genre_ratings
+    description: >
+      Réponse à la question : note moyenne donnée par les utilisateurs de l'échantillon pour chaque genre,
+      écrite dans gold/genre_ratings.parquet. Une ligne par genre (43). Résultat recalculé indépendamment
+      par src/verify.py.
+    columns:
+      - name: rang
+        description: Classement par note_moyenne décroissante, parmi les genres ayant au moins min_notes notes (NULL sinon).
+      - name: genre
+        description: Genre MyAnimeList.
+        data_tests:
+          - unique
+          - not_null
+      - name: nb_animes
+        description: Nombre d'animés du catalogue ayant ce genre.
+      - name: nb_animes_notes
+        description: Nombre de ces animés notés au moins une fois dans l'échantillon.
+      - name: nb_notes
+        description: Nombre de notes (1 à 10) données à des animés de ce genre.
+        data_tests:
+          - not_null
+      - name: nb_utilisateurs
+        description: Nombre d'utilisateurs distincts ayant noté au moins un animé de ce genre.
+      - name: note_moyenne
+        description: Moyenne des notes des utilisateurs de l'échantillon (chaque note pèse autant).
+      - name: note_mal_moyenne
+        description: Moyenne des notes moyennes MyAnimeList (colonne avg_rating) des animés du genre.
+      - name: ecart_vs_mal
+        description: note_moyenne - note_mal_moyenne.
+      - name: est_classe
+        description: Vrai si nb_notes >= min_notes (1000 par défaut).

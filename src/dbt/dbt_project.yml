@@ -12,10 +12,17 @@ clean-targets:
 
 # Chemins des couches : s3://$S3_BUCKET/bigdata_project/<couche> (macro layer_root).
 # Essai hors Onyxia (fichiers de `ingest.py --skip-upload`, dossier data/silver créé au préalable) :
-#   dbt build --target local --vars '{bronze_root: ../../data/bronze, silver_root: ../../data/silver}'
+#   dbt build --target local --vars '{bronze_root: ../../data/bronze, silver_root: ../../data/silver, gold_root: ../../data/gold}'
+
+vars:
+  # Un genre n'est classé que s'il totalise au moins ce nombre de notes (sinon la moyenne est trop instable)
+  min_notes: 1000
 
 models:
   anime:
     # Couche silver : chaque modèle est écrit en Parquet sur S3 (matérialisation « external » de dbt-duckdb)
     silver:
+      +materialized: external
+    # Couche gold : la réponse à la question, écrite en Parquet sur S3
+    gold:
       +materialized: external
