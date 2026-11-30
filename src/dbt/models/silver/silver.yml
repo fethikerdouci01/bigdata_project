@@ -1,0 +1,34 @@
+models:
+  - name: stg_anime
+    description: >
+      Catalogue des animés typé et nettoyé, écrit dans silver/anime.parquet.
+      Une ligne par animé.
+    columns:
+      - name: anime_id
+        description: Identifiant MyAnimeList de l'animé.
+      - name: name
+        description: Titre, entités HTML décodées.
+      - name: genre
+        description: Liste des genres séparés par « , » (NULL si inconnu).
+      - name: type
+        description: Format de diffusion (TV, Movie, OVA, Special, ONA, Music), NULL si inconnu.
+      - name: episodes
+        description: Nombre d'épisodes, NULL si inconnu (série en cours).
+      - name: avg_rating
+        description: Note moyenne MyAnimeList sur 10, NULL si absente.
+      - name: members
+        description: Nombre de membres MyAnimeList ayant l'animé dans leur liste.
+
+  - name: stg_ratings
+    description: >
+      Notes des utilisateurs de l'échantillon, écrites dans silver/ratings.parquet.
+      Une ligne par couple (user_id, anime_id).
+    columns:
+      - name: user_id
+        description: Identifiant de l'utilisateur.
+      - name: anime_id
+        description: Identifiant de l'animé noté (clé vers stg_anime).
+      - name: rating
+        description: Note de 1 à 10, NULL si l'utilisateur a vu l'animé sans le noter (-1 dans la source).
+      - name: is_rated
+        description: Vrai si l'utilisateur a donné une note.

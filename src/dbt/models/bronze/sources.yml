@@ -1,0 +1,15 @@
+sources:
+  - name: bronze
+    description: >
+      Fichiers bruts déposés sur S3 par src/ingest/ingest.py, jamais modifiés.
+      Toutes les colonnes sont lues en texte : le typage est fait dans la couche silver.
+    config:
+      meta:
+        external_location: >-
+          read_csv('{{ var('bronze_root', none) or 's3://' ~ env_var('S3_BUCKET') ~ '/bigdata_project/bronze' }}/{name}.csv',
+          header = true, all_varchar = true)
+    tables:
+      - name: anime
+        description: Catalogue MyAnimeList, une ligne par animé (12 294 lignes).
+      - name: rating_sample
+        description: Notes des utilisateurs dont user_id % 50 == 0 (156 595 lignes).

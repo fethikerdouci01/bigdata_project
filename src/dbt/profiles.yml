@@ -1,0 +1,27 @@
+# Connexion dbt → DuckDB (aucun secret ici : les clés S3 viennent du profil AWS « default » d'Onyxia).
+anime:
+  target: onyxia
+  outputs:
+    onyxia:
+      type: duckdb
+      path: anime.duckdb
+      threads: 4
+      extensions:
+        - httpfs
+      settings:
+        TimeZone: UTC
+      secrets:
+        - type: s3
+          provider: credential_chain
+          chain: config
+          profile: default
+          endpoint: s3.seaweedfs.adm.adaltas.cloud
+          url_style: path
+          region: us-east-1
+    # Essai hors Onyxia sur des fichiers locaux (voir les vars de dbt_project.yml)
+    local:
+      type: duckdb
+      path: anime.duckdb
+      threads: 4
+      settings:
+        TimeZone: UTC
