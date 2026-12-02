@@ -38,4 +38,20 @@ _à compléter_
 
 ## Reproduction
 
-_à compléter_
+Depuis le terminal d'un service VSCode-python sur Onyxia :
+
+1. Code et dépendances : `git clone https://github.com/fethikerdouci01/bigdata_project.git && cd bigdata_project && uv sync`
+2. Identifiants S3 (temporaires) : coller le script « AWS CLI / shared profile » d'Onyxia (Stockage de données → ⚙ du profil `default`), puis
+   `unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN; export AWS_PROFILE=default S3_BUCKET=<votre-bucket>`
+3. Ingestion bronze : `uv run python src/ingest/ingest.py`
+4. Profilage qualité (facultatif) : `duckdb -c ".read src/sql/quality_checks.sql"`
+5. Silver, gold et tests : `cd src/dbt && uv run dbt build && cd ../..`
+6. Vérification indépendante : `uv run python src/verify.py` (doit afficher « OK »)
+7. Benchmark CSV / Parquet : `uv run python src/benchmark.py`
+
+Tout le pipeline en un Job Kubernetes (étapes 3, 5 et 6) : `bash k8s/create-config.sh && kubectl apply -f k8s/pipeline-job.yaml`,
+puis `kubectl wait --for=condition=complete job/anime-pipeline --timeout=900s && kubectl logs job/anime-pipeline`.
+
+Relance : chaque étape réécrit ses fichiers sur S3, on peut donc la relancer telle quelle. Si les identifiants ont expiré
+(`InvalidAccessKeyId`), refaire l'étape 2 (et `bash k8s/create-config.sh` pour le Job). Pour relancer le Job :
+`kubectl delete job anime-pipeline` puis `kubectl apply -f k8s/pipeline-job.yaml`.
