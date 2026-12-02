@@ -9,12 +9,12 @@ Pipeline de bout en bout sur Onyxia : stockage S3, transformation DuckDB/dbt, ex
 
 ## Prérequis
 
-- Un compte [Onyxia](https://datalab.sspcloud.fr) avec un service **VSCode-python** lancé (accès S3 et Kubernetes inclus).
-- Un bucket S3 personnel sur Onyxia (stockage objet MinIO).
-- [uv](https://docs.astral.sh/uv/) pour l'environnement Python (Python ≥ 3.11).
-- AWS CLI (`aws s3`) configurée avec les identifiants S3 fournis par Onyxia.
-- DuckDB et dbt-duckdb (installés via `uv sync`).
-- `kubectl` (préinstallé dans le service VSCode d'Onyxia).
+- Un compte sur l'instance Onyxia du cours ([onyxia.adm.adaltas.cloud](https://onyxia.adm.adaltas.cloud)) avec un service
+  **VSCode-python** (ou vscode-pyspark) lancé : il fournit le bucket S3 personnel, `kubectl`, la CLI `duckdb` et AWS CLI.
+- Un bucket S3 personnel (stockage objet SeaweedFS, endpoint `s3.seaweedfs.adm.adaltas.cloud`).
+- [uv](https://docs.astral.sh/uv/) pour l'environnement Python (Python ≥ 3.11) ; `uv sync` installe boto3, DuckDB et dbt-duckdb.
+- AWS CLI (`aws s3`) avec le profil `default` rempli par le script « AWS CLI / shared profile » d'Onyxia.
+- `kubectl` avec le droit de créer des Jobs, ConfigMaps et Secrets dans son namespace (pour le Job Kubernetes).
 
 ## Dataset
 
@@ -30,11 +30,20 @@ Pipeline de bout en bout sur Onyxia : stockage S3, transformation DuckDB/dbt, ex
 
 ## Problématique
 
-_à compléter_
+Quels genres d'animés sont les mieux notés par les utilisateurs de MyAnimeList ? Le pipeline calcule, pour chacun des
+43 genres, la note moyenne donnée par 1 470 utilisateurs (156 595 notes) et la compare à la note moyenne MyAnimeList du
+catalogue ; seuls les genres totalisant au moins 1 000 notes sont classés. Le résultat (table gold) est recalculé
+indépendamment par `src/verify.py` à partir des fichiers bruts.
 
 ## Chemins S3
 
-_à compléter_
+Bucket `user-f-kerdouci-ece`, préfixe `bigdata_project/` (endpoint `s3.seaweedfs.adm.adaltas.cloud`) :
+
+| Couche | Chemin | Contenu |
+|---|---|---|
+| Brute (bronze) | `s3://user-f-kerdouci-ece/bigdata_project/bronze/` | `anime.csv`, `rating_sample.csv`, `manifest.json` |
+| Traitée (silver) | `s3://user-f-kerdouci-ece/bigdata_project/silver/` | `anime.parquet`, `ratings.parquet`, `anime_genres.parquet` |
+| Résultat (gold) | `s3://user-f-kerdouci-ece/bigdata_project/gold/` | `genre_ratings.parquet` (une ligne par genre) |
 
 ## Reproduction
 
