@@ -31,7 +31,7 @@ Pipeline de bout en bout sur Onyxia : stockage S3, transformation DuckDB/dbt, ex
 ## Problématique
 
 Quels genres d'animés sont les mieux notés par les utilisateurs de MyAnimeList ? Le pipeline calcule, pour chacun des
-43 genres, la note moyenne donnée par 1 470 utilisateurs (156 595 notes) et la compare à la note moyenne MyAnimeList du
+43 genres, la moyenne des 125 025 notes données par un échantillon de 1 470 utilisateurs et la compare à la note moyenne MyAnimeList du
 catalogue ; seuls les genres totalisant au moins 1 000 notes sont classés. Le résultat (table gold) est recalculé
 indépendamment par `src/verify.py` à partir des fichiers bruts.
 
