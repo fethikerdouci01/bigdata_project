@@ -1,4 +1,4 @@
-# Projet Big Data — Pipeline de données sur les animés
+# Projet Big Data : pipeline de données sur les animés
 
 Pipeline de bout en bout sur Onyxia : stockage S3, transformation DuckDB/dbt, exécution Kubernetes.
 
@@ -21,7 +21,7 @@ Pipeline de bout en bout sur Onyxia : stockage S3, transformation DuckDB/dbt, ex
 - **Nom** : Anime Recommendations Database (données MyAnimeList, auteur Kaggle : CooperUnion)
 - **URL** : https://www.kaggle.com/datasets/CooperUnion/anime-recommendations-database
 - **Téléchargé depuis** : miroir Hugging Face [`jason1966/CooperUnion_anime-recommendations-database`](https://huggingface.co/datasets/jason1966/CooperUnion_anime-recommendations-database), révision figée `646e3aa`
-- **Licence** : CC0 : Public Domain
+- **Licence** : CC0 (domaine public)
 - **Date de téléchargement** : 26/11/2026
 - **Taille des données brutes** : 3 168 839 octets (3,17 Mo), stockées sur S3 avec un `manifest.json` (877 octets)
   - `anime.csv` : 936 463 octets, 12 294 animés (`anime_id`, `name`, `genre`, `type`, `episodes`, `rating`, `members`)
@@ -64,3 +64,5 @@ puis `kubectl wait --for=condition=complete job/anime-pipeline --timeout=900s &&
 Relance : chaque étape réécrit ses fichiers sur S3, on peut donc la relancer telle quelle. Si les identifiants ont expiré
 (`InvalidAccessKeyId`), refaire l'étape 2 (et `bash k8s/create-config.sh` pour le Job). Pour relancer le Job :
 `kubectl delete job anime-pipeline` puis `kubectl apply -f k8s/pipeline-job.yaml`.
+
+Preuves d'exécution : captures 01 à 10 dans [`evidence/`](evidence/), avec le namespace Onyxia et la date visibles.
